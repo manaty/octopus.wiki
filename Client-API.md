@@ -1,12 +1,17 @@
 Let me propose the following API for interaction between the mobile device and server:
 
 ```
+rpc GetHeadsets (GetHeadsetsRequest) returns (GetHeadsetsResponse);
 rpc CreateSession (CreateSessionRequest) returns (CreateSessionResponse);
 rpc Sync (stream ClientSyncMessage) returns (stream ServerSyncMessage);
 rpc UpdateState (UpdateStateRequest) returns (UpdateStateResponse) {};
 ```
 
 Refer to [server_api.proto](https://github.com/manaty/octopus/blob/master/server-api/src/main/proto/server_api.proto) for details.
+
+## `GetHeadsets`
+
+Retrieves the list of headsets. The response will contain an array of `Headset` objects, each of which will have two fields: `id` (factory headset identifier) and `code` (short, human-readable identifier).
 
 ## `CreateSession`
 
