@@ -27,6 +27,14 @@ As usual with Bootique, the code is the configuration, so to get the most up-to-
             reportRoot: <string>
 ```
 
+Example:
+
+```yml
+server:
+  address: 192.168.1.2
+  reportRoot: /Users/jdoe/octopus/reports/
+```
+
 #### gRPC API configuration
 
 ```yml
@@ -65,6 +73,24 @@ As usual with Bootique, the code is the configuration, so to get the most up-to-
             # Binding port for the gRPC service.If this option is not specified,
             # then a random port will be used.
             port: <int>
+```
+
+Example 1 (single-machine deployment for development purposes):
+
+```yml
+grpc:
+  port: 9991
+```
+
+Example 2 (master-slave deployment):
+
+```yml
+grpc:
+  port: 9991
+  master:
+    type: static
+    address: 192.168.1.3:9991
+  masterSyncIntervalMillis: 1000
 ```
 
 #### Emotiv Cortex configuration
@@ -115,6 +141,26 @@ As usual with Bootique, the code is the configuration, so to get the most up-to-
             # certificate must be installed in OctopuSync's JVM.
             useSsl: <true|false>
 ```
+
+Example:
+
+```yml
+cortex:
+  # emotivcortex.com is mapped in hosts file to 127.0.0.1
+  cortexServerAddress: emotivcortex.com:54321
+  headsetIdsToCodes:
+    EPOCPLUS-3B9ADF08: A1
+    EPOCPLUS-HU74KZ12: A2
+  useSsl: false
+  emotiv:
+    username: emotivuser
+    password: emotivpass
+    clientId: myclientid123
+    clientSecret: ABCDEFGHIJK1234567890
+    appId: com.emotiv.myappid
+```
+
+Sensitive parameters like user's password and client secret may be provided via command line. For this you'll need to add the following JVM parameter to server launch command: `-Dbq.cortex.emotiv.password=<password> -Dbq.cortex.emotiv.clientSecret=<secret>`.
 
 ## Standard Bootique modules, used by OctopuSync
 
@@ -187,6 +233,19 @@ As usual with Bootique, the code is the configuration, so to get the most up-to-
                   validationQueryTimeout: <int>
                   validatorClassName: <string>
 ```
+
+Example:
+
+```yml
+jdbc:
+  octopus:
+    url: jdbc:postgresql://localhost:5432/octopus?currentSchema=octopus
+    maxActive: 2
+    username: postgres
+    password: postgres
+```
+
+Alternatively, password may be provided via command line. For this you'll need to add the following JVM parameter to server launch command: `-Dbq.jdbc.octopus.password=<password>`.
 
 #### [Jetty module](https://bootique.io/docs/0/bootique-jetty-docs/) with WebSocket support
 
@@ -352,6 +411,16 @@ As usual with Bootique, the code is the configuration, so to get the most up-to-
             staticResourceBase: <folder-resource-uri>
 ```
 
+Example:
+
+```yml
+jetty:
+  context: /
+  connectors:
+    - type: http
+      port: 9998
+```
+
 #### [Jersey module](https://github.com/bootique/bootique-jersey/blob/master/README.md#bootique-jersey)
 
 ```yml
@@ -364,6 +433,8 @@ As usual with Bootique, the code is the configuration, so to get the most up-to-
 
             urlPattern: <string>
 ```
+
+We don't use explicit Jersey configuration in YML file. Instead, all JAX-RS mappings are resolved against Jetty's root context (specified in `jetty` section of configuration).
 
 #### [Logback module](https://bootique.io/docs/0/bootique-logback-docs/)
 
@@ -507,4 +578,36 @@ As usual with Bootique, the code is the configuration, so to get the most up-to-
             # available via Bootique config. So the value should stay false
             # (which is the default).
             useLogbackConfig: <true|false>
+```
+
+Example 1 (output to console):
+
+```yml
+log:
+  level: warn
+  loggers:
+    net.manaty:
+      level: debug
+  appenders:
+    - type: console
+      logFormat: '[%d{dd/MMM/yyyy:HH:mm:ss}] %t %-5p %c{1}: %m%n'
+```
+
+Example 2 (output to file):
+
+```yml
+log:
+  level: warn
+  appenderRefs:
+        - main
+  loggers:
+    net.manaty:
+      level: debug
+      appenderRefs:
+        - main
+  appenders:
+    - type: file
+      name: main
+      logFormat: '[%d{dd/MMM/yyyy:HH:mm:ss}] %t %-5p %c{1}: %m%n'
+      file: octopus.log
 ```
