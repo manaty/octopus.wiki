@@ -1,10 +1,6 @@
-Web API provides the means for building a browser-based administrative console for the Octopus server.
+Web API provides the means for building a browser-based user and administrative consoles for the Octopus server.
 
-## Web socket Admin API
-
-**Endpoint:** `ws://<host>:<port>/<jetty-context>/admin`
-
-E.g. if the Jetty configuration is as follows:
+Example URLs below assume that the Jetty configuration is like this:
 
 ```
 jetty:
@@ -14,7 +10,11 @@ jetty:
       port: 9998
 ```
 
-Then the Admin WS endpoint will be `ws://<host>:9998/admin`
+## Web socket Admin API
+
+**Endpoint:** `ws://<host>:<port>/<jetty-context>/admin`
+
+With the aforementioned Jetty configuration the Admin WS endpoint will be `ws://<host>:9998/admin`
 
 Admin API sends the following messages:
 
@@ -105,3 +105,44 @@ Admin API sends the following messages:
 
 - `connected`, which is a boolean indicator of whether the headset is connected to the Emotiv PRO software or not (information is collected from the Emotiv PRO API)
 - `clientSessionCreated`, which is a boolean indicator of whether the headset has been claimed by some client (i.e. a session has been created for this headset)
+
+## Reporting API
+
+#### Generating a report
+
+**Endpoint:** `http://<host>:<port>/<jetty-context>/report/generate[?headset_id=<headset-id>&from=<HH:mm:ss>&to=<HH:mm:ss>]`
+
+With the aforementioned Jetty configuration an example URL will be `http://<host>:9998/report/generate?headset_id=EPOCPLUS-4A2C0686&from=10:30&to=11:00` (generate report for headset `EPOCPLUS-4A2C0686` and time interval `today, 10:30:00-11:00:00`)
+
+Specifying the time interval is optional. If `from` is omitted, then the start of the day (12:00:00 AM) is used as the beginning of the interval. If `to` is omitted, then the end of the day (23:59:59 PM) is used as the end of the interval.
+
+Specifying the headset ID is optional. If `headset_id` query parameter is omitted, then the server will generate reports for all headsets in the time interval (i.e. all headsets, for which there exists at least one event with today's timestamp in the database).
+
+The response is a JSON dictionary, where the key is the headset ID and the value is the **name of the report** (see information on retrieving the generated report below).
+
+E.g.:
+
+`/report/generate?headset_id=<headset-id>` will output a single report with all events for a given headset for _today_.
+
+```
+{
+  "EPOCPLUS-4A2C0686":"EPOCPLUS-4A2C0686-20190520000000-20190521000000.csv"
+}
+```
+
+`/report/generate` will output multiple reports, each containing all events for some headset for _today_.
+
+```
+{
+  "EPOCPLUS-4A2C0686":"EPOCPLUS-4A2C0686-20190520000000-20190521000000.csv",
+  "EPOCPLUS-4A3D0510":"EPOCPLUS-4A3D0510-20190520000000-20190521000000.csv"
+}
+```
+
+#### Retrieving a generated report
+
+**Endpoint:** `http://<host>:<port>/<jetty-context>/report/get/<report-name>`
+
+With the aforementioned Jetty configuration an example URL will be `http://<host>:9998/report/get/EPOCPLUS-4A2C0686-20190520000000-20190521000000.csv`
+
+The response is the report's content in plain text.
