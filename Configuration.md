@@ -1,5 +1,9 @@
 OctopuSync is based on [Bootique](http://bootique.io) framework, so all of the configuration is done via YML files in Bootique format.
 
+Configuration for a single OctopuSync server instance is contained in a single YML file. Path to it must be provided to the server via command line parameter:
+
+`java -jar <server.jar> --octopus-server --config=path/to/config.yml`
+
 First, we'll look at custom configuration, that is specific to the OctopuSync application, and then provide a list of standard Bootique modules being used and their respective configurations.
 
 As usual with Bootique, the code is the configuration, so to get the most up-to-date configuration metadata, run `java -jar <server.jar> -H`.
