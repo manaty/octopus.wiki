@@ -420,10 +420,13 @@ Example:
 ```yml
 jetty:
   context: /
+  staticResourceBase: /Users/jdoe/ide-workspace/octopus/server/static
   connectors:
     - type: http
       port: 9998
 ```
+
+Note that the static resources are bundled in the repository, but not included in the server JAR. YML configuration must contain a valid absolute path to the static resources directory. You may specify it on the command line by passing a JVM parameter to Octopus launch command: `-Dbq.jetty.staticResourceBase=/path/to/static`.
 
 #### [Jersey module](https://github.com/bootique/bootique-jersey/blob/master/README.md#bootique-jersey)
 
@@ -438,7 +441,12 @@ jetty:
             urlPattern: <string>
 ```
 
-We don't use explicit Jersey configuration in YML file. Instead, all JAX-RS mappings are resolved against Jetty's root context (specified in `jetty` section of configuration).
+Example:
+
+```yml
+jersey:
+  urlPattern: /rest/*
+```
 
 #### [Logback module](https://bootique.io/docs/0/bootique-logback-docs/)
 
