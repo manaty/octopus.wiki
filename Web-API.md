@@ -109,7 +109,35 @@ Admin API sends the following messages:
 - `connected`, which is a boolean indicator of whether the headset is connected to the Emotiv PRO software or not (information is collected from the Emotiv PRO API)
 - `clientSessionCreated`, which is a boolean indicator of whether the headset has been claimed by some client (i.e. a session has been created for this headset)
 
-## Reporting API
+## REST API
+
+### Admin operations
+
+#### Starting the experience
+
+**Endpoint:** `http://<host>:<port>/<jetty-context>/<jersey-context>/admin/experience/start`
+
+With the aforementioned Jetty/Jersey configuration an example URL will be `http://<host>:9998/rest/admin/experience/start`.
+
+This is a POST operation. Request body is ignored.
+
+#### Stopping the experience
+
+**Endpoint:** `http://<host>:<port>/<jetty-context>/<jersey-context>/admin/experience/stop`
+
+With the aforementioned Jetty/Jersey configuration an example URL will be `http://<host>:9998/rest/admin/experience/stop`.
+
+This is a POST operation. Request body is ignored.
+
+#### Sending a manual trigger
+
+**Endpoint:** `http://<host>:<port>/<jetty-context>/<jersey-context>/admin/trigger`
+
+With the aforementioned Jetty/Jersey configuration an example URL will be `http://<host>:9998/rest/admin/trigger`.
+
+This is a POST operation. Request body is treated as the trigger's message.
+
+### Reporting
 
 #### Generating a report
 
