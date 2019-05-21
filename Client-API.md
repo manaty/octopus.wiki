@@ -44,6 +44,11 @@ A one-off message, containing auxiliary information like headset signal strength
 
 The client MUST be prepared to receive a `Notification` message at ANY time (including, perhaps, during other message exchanges, like `SyncTimeRequest`/`SyncTimeResponse` exchange, without affecting them; i.e. it would make sense to process received instances of `Notification` asynchronously outside of the message receiving thread).
 
+Currently there are the following types of notification:
+
+- ExperienceStartedEvent (no content)
+- ExperienceStoppedEvent (no content)
+
 ## `UpdateState`
 
 The client may call `UpdateState` at ANY time. In the request it must provide the following information:
