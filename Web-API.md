@@ -21,7 +21,7 @@ With the aforementioned Jetty configuration the Admin WS endpoint will be `ws://
 
 Admin API sends the following messages:
 
-1) List of known slave servers **_(sent by master server)_**
+1) List of known slave servers
 
 ```json
 {
@@ -31,7 +31,7 @@ Admin API sends the following messages:
 }
 ```
 
-2) Latest time sync result with master **_(sent by slave servers)_**
+2) Latest time sync result with master
 
 ```json
 {
