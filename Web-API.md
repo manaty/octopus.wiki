@@ -21,29 +21,37 @@ With the aforementioned Jetty configuration the Admin WS endpoint will be `ws://
 
 Admin API sends the following messages:
 
-1) List of known Octopus servers
+1) List of known slave servers **_(sent by master server)_**
+
+```json
+{
+  "id" : 85,
+  "type" : "slaves",
+  "slaves" : [ "192.168.1.132" ]
+}
+```
+
+2) Latest time sync result with master **_(sent by slave servers)_**
 
 ```json
 {
   "id" : <unique-numeric-id>,
-  "type" : "servers",
-  "syncResultsByAddress" : {
-    "sadpotato1:9992" : [ {
-      "finished" : 1557831685908,
-      "delay" : 0,
-      "error" : "Connection refused: 192.168.1.132:9992"
-    } ]
+  "type" : "mastersync",
+  "syncResult" : {
+    "finished" : 1557831685908,
+    "delay" : 0,
+    "error" : "Connection refused: 192.168.1.132:9992"
   }
 }
 ```
 
-`syncResultsByAddress` field is a dictionary with keys being the remote server address and values being arrays of synchronization results (from the least to the most recent; currently, the array will contain only the single, most recent result). Synchronization result contains three fields:
+Synchronization result contains three fields:
 
 - `finished`, which is the result's timestamp in UTC epoch milliseconds
 - `delay`, which is a (signed) integer, designating the number of milliseconds, that it takes on average for the message to reach the remote server; this value is `0`, when there was a synchronization failure
 - `error`, which is a textual description of the synchronization failure; this value is `null`, if the synchronization finished successfully
 
-2) List of known clients (i.e. mobile apps)
+3) List of known clients (i.e. mobile apps)
 
 ```json
 {
@@ -65,7 +73,7 @@ Admin API sends the following messages:
 - `delay`, which is a (signed) integer, designating the number of milliseconds, that it takes on average for the message to reach the client; this value is `0`, when there was a synchronization failure
 - `error`, which is a textual description of the synchronization failure; this value is `null`, if the synchronization finished successfully
 
-3) List of clients' mood states
+4) List of clients' mood states
 
 ```json
 {
@@ -85,7 +93,7 @@ Admin API sends the following messages:
 - `state`, which is a literal name of the `net.manaty.octopusync.api.State` gRPC enum; possible values are: `NEUTRE`, `FAIBLE_PLAISIR`, `PLAISIR_INTENSE`, `FRISSON_MUSICAL`
 - `since`, which is the event's timestamp in UTC epoch milliseconds
 
-4) List of known headsets
+5) List of known headsets
 
 ```json
 {
