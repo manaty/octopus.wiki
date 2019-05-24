@@ -25,7 +25,7 @@ Admin API sends the following messages:
 
 ```json
 {
-  "id" : 85,
+  "id" : <unique-numeric-id>,
   "type" : "slaves",
   "slaves" : [ "192.168.1.132" ]
 }
