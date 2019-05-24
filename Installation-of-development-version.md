@@ -109,8 +109,37 @@ $ ./gradlew build -x test
 $ java -jar db/build/libs/db-<version>-all.jar --config=db/config/db-dev.yml --lb-drop-all --lb-default-schema=octopus
 ```
 
-3) Finally, initialize the database schema from scratch as in step [I.5]():
+3) Finally, initialize the database schema from scratch as in step [I.5](https://github.com/manaty/octopus/wiki/Installation-of-development-version#5-initialize-the-database-schema-by-using-liquibase-module):
 
 ```
 $ java -jar db/build/libs/db-<version>-all.jar --config=db/config/db-dev.yml --lb-update --lb-default-schema=octopus
 ```
+
+## III. Running multiple Octopus servers on the same host
+
+This is a situation, when you as a developer want to check interop between two Octopus instances, but don't have the possibility or desire to setup VMs or different machines.
+
+#### 1) Decide, if you are concerned about 100% correctness of data in the reports
+
+Two Octopus instances may use a single database schema and operate just fine (in the sense, that data consistency is _currently_ not compromised, as there are no updates and no FKs or logical correlations between different records). 
+
+#### 1.1) If yes, create a separate schema for each Octopus instance
+
+For instance, if you need to verify that the reports work correctly (especially, the time adjustment part), it may be a good idea to create a separate schema for each Octopus instance. The easiest way to do this would be to do steps [I.2] and [I.5] for each Octopus instance, and on each iteration change the schema name (e.g. append a unique number to the name, like `octopus2`, `octopus3`, etc.) **Important thing to remember** is that you also need to change one of the command line parameters to the Liquibase command. For instance, if the database schema name is `octopus2`, then instead of the default command you need to use the following (note that `--lb-default-schema` is changed):
+
+```
+$ java -jar db/build/libs/db-<version>-all.jar --config=db/config/db-dev.yml --lb-update --lb-default-schema=octopus2
+```
+
+#### 2) Create copies of YML configuration
+
+It's the easiest way to change the configuration: copy the `server-dev.yml` file with a different name (e.g. `server-dev2.yml)`; then update the configuration values directly inside the new file.
+
+Values that you'll **need** to update are:
+
+- grpc.port: default value is 9991, so pick a different one (e.g. 9992)
+- jetty.connectors[@type="http"].port: default value is 9998, so pick a different one (e.g. 9999)
+
+Depending on what you decided in step 1, you **may also need** to update `jdbc.octopus.url`. Default value is `jdbc:postgresql://localhost:5432/octopus?currentSchema=octopus`; you need to change only the last parameter, e.g.: `?currentSchema=octopus2`.
+
+#### 3)
