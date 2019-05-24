@@ -125,7 +125,7 @@ Two Octopus instances may use a single database schema and operate just fine (in
 
 #### 1.1) If yes, create a separate schema for each Octopus instance
 
-For instance, if you need to verify that the reports work correctly (especially, the time adjustment part), it may be a good idea to create a separate schema for each Octopus instance. The easiest way to do this would be to do steps [I.2] and [I.5] for each Octopus instance, and on each iteration change the schema name (e.g. append a unique number to the name, like `octopus2`, `octopus3`, etc.) **Important thing to remember** is that you also need to change one of the command line parameters to the Liquibase command. For instance, if the database schema name is `octopus2`, then instead of the default command you need to use the following (note that `--lb-default-schema` is changed):
+For instance, if you need to verify that the reports work correctly (especially, the time adjustment part), it may be a good idea to create a separate schema for each Octopus instance. The easiest way to do this would be to do steps [I.2]() and [I.5](https://github.com/manaty/octopus/wiki/Installation-of-development-version#5-initialize-the-database-schema-by-using-liquibase-module) for each Octopus instance, and on each iteration change the schema name (e.g. append a unique number to the name, like `octopus2`, `octopus3`, etc.) **Important thing to remember** is that you also need to change one of the command line parameters to the Liquibase command. For instance, if the database schema name is `octopus2`, then instead of the default command you need to use the following (note that `--lb-default-schema` is changed):
 
 ```
 $ java -jar db/build/libs/db-<version>-all.jar --config=db/config/db-dev.yml --lb-update --lb-default-schema=octopus2
@@ -142,4 +142,26 @@ Values that you'll **need** to update are:
 
 Depending on what you decided in step 1, you **may also need** to update `jdbc.octopus.url`. Default value is `jdbc:postgresql://localhost:5432/octopus?currentSchema=octopus`; you need to change only the last parameter, e.g.: `?currentSchema=octopus2`.
 
-#### 3)
+Values that you **might want** to update are:
+
+- `grpc.master`: it's an object node, which by default is absent, and this means that this is a master server; for slave servers you'll need to specify the master's address:
+```yml
+grpc:
+  port: 9992
+  master:
+    address: localhost:9991
+```
+
+#### 3) Run all instances
+
+Similar to [I.6](), but you need to use a different config for each Octopus instance being run, e.g.:
+
+```
+# Run master instance (assuming that server-dev.yml is master's config)
+$ java -Dbq.server.reportRoot=<report-output-directory> -jar server/build/libs/server-<version>-all.jar --config=server/config/server-dev.yml --octopus-server
+
+# Run slave instance (assuming that server-dev2.yml is slave's config with `grpc.master` pointing to master server)
+$ java -Dbq.server.reportRoot=<report-output-directory> -jar server/build/libs/server-<version>-all.jar --config=server/config/server-dev2.yml --octopus-server
+```
+
+The order, in which you launch Octopus instances, does not matter; slaves continuously reconnect to masters, so launching master after slave or restarting any server at any time is fine.
