@@ -154,7 +154,7 @@ grpc:
 
 #### 3) Run all instances
 
-Similar to [I.6](), but you need to use a different config for each Octopus instance being run, e.g.:
+Similar to [I.6](https://github.com/manaty/octopus/wiki/Installation-of-development-version#6-launch-the-server), but you need to use a different config for each Octopus instance being run, e.g.:
 
 ```
 # Run master instance (assuming that server-dev.yml is master's config)
@@ -165,3 +165,7 @@ $ java -Dbq.server.reportRoot=<report-output-directory> -jar server/build/libs/s
 ```
 
 The order, in which you launch Octopus instances, does not matter; slaves continuously reconnect to masters, so launching master after slave or restarting any server at any time is fine.
+
+## IV. Connecting Octopus to Emotiv PRO
+
+TODO
