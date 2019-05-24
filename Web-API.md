@@ -153,7 +153,7 @@ This is a POST operation. Request body is treated as the trigger's message.
 
 With the aforementioned Jetty/Jersey configuration an example URL will be `http://<host>:9998/rest/report/generate?headset_id=EPOCPLUS-4A2C0686&from=10:30&to=11:00` (generate report for headset `EPOCPLUS-4A2C0686` and time interval `today, 10:30:00-11:00:00`)
 
-Specifying the time interval is optional. If `from` is omitted, then the start of the day (12:00:00 AM) is used as the beginning of the interval. If `to` is omitted, then the end of the day (23:59:59 PM) is used as the end of the interval.
+Specifying the time interval is optional. If `from` is omitted, then the start of the day (12:00:00 AM) is used as the beginning of the interval. If `to` is omitted, then the start of the next day is used as the end of the interval.
 
 Specifying the headset ID is optional. If `headset_id` query parameter is omitted, then the server will generate reports for all headsets in the time interval (i.e. all headsets, for which there exists at least one event with today's timestamp in the database).
 
