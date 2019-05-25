@@ -168,4 +168,40 @@ The order, in which you launch Octopus instances, does not matter; slaves contin
 
 ## IV. Connecting Octopus to Emotiv PRO
 
-TODO
+In order to connect Octopus to Emotiv you need to do the following steps:
+
+#### 1) Install Emotiv PRO **(required only, if you run Emotiv locally)**
+
+Go to [Emotiv website](https://www.emotiv.com) and login. Navigate to [My Account -> Downloads](https://www.emotiv.com/my-account/downloads/) and get a version of Emotiv PRO for your OS. Install.
+
+#### 2) Update the _hosts_ file
+
+Location of the hosts file is dependent on your OS:
+
+- for Windows, it's usually `C:\\Windows\System32\drivers\etc\hosts` (drive name may differ)
+- for OS X and Linux, it's `/etc/hosts`
+
+Add a mapping for `emotivcortex.com`:
+
+- to `127.0.0.1`, if you run Emotiv PRO on the same host as Octopus
+- to other IP address, if Emotiv PRO is running somewhere else
+
+#### 3) Get Emotiv credentials
+
+As in [IV.1](), go to [Emotiv website](https://www.emotiv.com) and login with **USERNAME** and **PASSWORD**. This time you need to navigate to [My Account -> Cortex Apps](https://www.emotiv.com/my-account/cortex-apps/) and take note of **APP ID** and **CLIENT ID** for application named _Octopusync_. Also you will need the **CLIENT SECRET**, which you have to get from the person, who registered the application.
+
+#### 4) Provide Emotiv credentials to Octopus server
+
+When launching Octopus, supply it with a few extra JVM parameters (replacing placeholders with values mentioned above):
+
+`-Dbq.cortex.emotiv.username=<USERNAME>`
+`-Dbq.cortex.emotiv.password=<PASSWORD>`
+`-Dbq.cortex.emotiv.clientId=<CLIENT ID>`
+`-Dbq.cortex.emotiv.clientSecret=<CLIENT_SECRET>`
+`-Dbq.cortex.emotiv.appId=<APP ID>`
+
+Alternatively, you may set this values directly in YML configuration in [`cortex.emotiv` section](https://github.com/manaty/octopus/blob/master/server/config/server-dev.yml#L14).
+
+#### 5) Using HTTPS to connect to Emotiv **(optional)**
+
+By default, connection to Emotiv websocket is established with plain HTTP. If you want to use SSL, then you will need to install Emotiv host's certificate in JVM (refer to [keytool reference](https://docs.oracle.com/javase/8/docs/technotes/tools/unix/keytool.html#keytool_option_importcert)) and supply Octopus with an extra JVM parameter: `-Dbq.cortex.useSsl=true`. Again, instead of turning on SSL via command line, you may set this option in [YML configuration](https://github.com/manaty/octopus/blob/master/server/config/server-dev.yml#L13).
