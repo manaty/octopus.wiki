@@ -194,11 +194,13 @@ As in [IV.1](), go to [Emotiv website](https://www.emotiv.com) and login with **
 
 When launching Octopus, supply it with a few extra JVM parameters (replacing placeholders with values mentioned above):
 
-`-Dbq.cortex.emotiv.username=<USERNAME>`
-`-Dbq.cortex.emotiv.password=<PASSWORD>`
-`-Dbq.cortex.emotiv.clientId=<CLIENT ID>`
-`-Dbq.cortex.emotiv.clientSecret=<CLIENT_SECRET>`
-`-Dbq.cortex.emotiv.appId=<APP ID>`
+```
+-Dbq.cortex.emotiv.username=<USERNAME>
+-Dbq.cortex.emotiv.password=<PASSWORD>
+-Dbq.cortex.emotiv.clientId=<CLIENT ID>
+-Dbq.cortex.emotiv.clientSecret=<CLIENT_SECRET>
+-Dbq.cortex.emotiv.appId=<APP ID>
+```
 
 Alternatively, you may set this values directly in YML configuration in [`cortex.emotiv` section](https://github.com/manaty/octopus/blob/master/server/config/server-dev.yml#L14).
 
