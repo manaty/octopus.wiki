@@ -207,3 +207,7 @@ Alternatively, you may set this values directly in YML configuration in [`cortex
 #### 5) Using HTTPS to connect to Emotiv **(optional)**
 
 By default, connection to Emotiv websocket is established with plain HTTP. If you want to use SSL, then you will need to install Emotiv host's certificate in JVM (refer to [keytool reference](https://docs.oracle.com/javase/8/docs/technotes/tools/unix/keytool.html#keytool_option_importcert)) and supply Octopus with an extra JVM parameter: `-Dbq.cortex.useSsl=true`. Again, instead of turning on SSL via command line, you may set this option in [YML configuration](https://github.com/manaty/octopus/blob/master/server/config/server-dev.yml#L13).
+
+#### Using a different TCP port to connect to Emotiv
+
+Normally, Emotiv uses TCP port 54321, so the default Emotiv's socket address in Octopus is `emotivcortex.com:54321`. In some circumstances you may want to use a different port (e.g. when connecting to a remote host through some proxy, which performs port forwarding; see [our test configuration](https://github.com/manaty/octopus/blob/master/server/config/server-test-jeremy.yml#L8)). Emotiv's socket address is specified in `cortex.cortexServerAddress` property, which you may set in YML configuration or provide via JVM parameter `-Dbq.cortex.cortexServerAddress`.
