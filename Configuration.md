@@ -48,6 +48,8 @@ server:
             # Resolved as 'net.manaty.octopusync.di.GrpcConfiguration'.
             #
 
+            # Period, at which time synchronization with clients will be performed.
+            clientSyncIntervalMillis: <long>
             master:
                   #
                   # Provides master server's address for server-to-server time
