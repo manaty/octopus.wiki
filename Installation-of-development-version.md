@@ -6,13 +6,15 @@ It is assumed that Java 8 or higher is installed. Other than that, there are no 
 
 ## I. Fresh install
 
-#### 1) Install Postgresql 10.x and pgAdmin GUI tool
+Octopus may use standalone Postgresql database or H2 embeddable database. When using H2 database, you may skip steps 1 and 2 in this section.
+
+#### 1) (Optional) Install Postgresql 10.x and pgAdmin GUI tool
 
 Visit https://www.postgresql.org/download/ and download a binary package for your OS. Depending on OS/package and actions, taken during the installation process, installed Postgresql instance will be configured to run automatically or manually. If the database does not run automatically (which you may check by looking for port 5432 in the list of open TCP ports), then take a look in `data/logs/pg10/install.log`. It contains a command for running the database manually.
 
 pgAdmin's purpose is browsing and administering a Postgresql instance within a convenient GUI. It's a separate application, which is usually installed from the same package as Postgresql itself.
 
-#### 2) Configure the database
+#### 2) (Optional) Configure the database
 
 Each Octopus instance requires a separate database schema. By default, Octopus assumes that the database JDBC url is as follows: `jdbc:postgresql://localhost:5432/octopus?currentSchema=octopus` and credentials are `postgres:postgres`, i.e. (1) Postgresql is running on the same host as Octopus on (default) port 5432, (2) there is a database named `octopus`, (3) there is a schema named `octopus` inside the `octopus` database, (4) both database and schema are owned by user `postgres` (with password same as username).
 
@@ -55,20 +57,26 @@ $ ./gradlew build -x test
 
 #### 5) Initialize the database schema by using Liquibase module
 
-Navigate to the repository's root directory and run the following command (replacing `<version>` placeholder with proper value, which depends on current version of the project; you may look for it in `build.gradle` file):
+Navigate to the repository's root directory and run the following command (replacing `<version>` placeholder with proper value, which depends on current version of the project; you may look it up in the parent `build.gradle` file):
 
+For Postgresql:
 ```
-$ java -jar db/build/libs/db-<version>-all.jar --config=db/config/db-dev.yml --lb-update --lb-default-schema=octopus
+$ java -jar server/build/libs/server-<version>-all.jar --config=server/src/main/dist/config/db-postgres.yml --lb-update --lb-default-schema=octopus
+```
+
+For H2:
+```
+$ java -jar server/build/libs/server-<version>-all.jar --config=server/src/main/dist/config/db-h2.yml --lb-update
 ```
 
 Check the logs for any errors. You may also refresh the schema in pgAdmin to see, if new tables have been created.
 
 #### 6) Launch the server
 
-From the repository's root directory run the following command (replacing `<report-output-directory>` and `<version>` placeholders with proper values):
+From the repository's root directory run the following command (replacing `<report-output-directory>` and `<version>` placeholders with proper values; and replacing JDBC config file name `<db-config>` with either `db-postgres` or `db-h2`, depending on what database you are going to be using):
 
 ```
-$ java -Dbq.server.reportRoot=<report-output-directory> -jar server/build/libs/server-<version>-all.jar --config=server/config/server-dev.yml --octopus-server
+$ java -Dbq.server.reportRoot=<report-output-directory> -jar server/build/libs/server-<version>-all.jar --config=server/src/main/dist/config/server.yml --config=server/src/main/dist/config/<db-config>.yml --octopus-server
 ```
 
 If Emotiv PRO software is not installed (or not running), you will see an error log message like this:
@@ -105,15 +113,17 @@ $ ./gradlew build -x test
 
 2) Second, drop all objects from the database schema by using Liquibase:
 
+For Postgresql:
 ```
-$ java -jar db/build/libs/db-<version>-all.jar --config=db/config/db-dev.yml --lb-drop-all --lb-default-schema=octopus
+$ java -jar server/build/libs/server-<version>-all.jar --config=server/src/main/dist/config/db-postgres.yml --lb-drop-all --lb-default-schema=octopus
 ```
 
-3) Finally, initialize the database schema from scratch as in step [I.5](https://github.com/manaty/octopus/wiki/Installation-of-development-version#5-initialize-the-database-schema-by-using-liquibase-module):
+For H2:
+```
+$ java -jar server/build/libs/server-<version>-all.jar --config=server/src/main/dist/config/db-h2.yml --lb-drop-all
+```
 
-```
-$ java -jar db/build/libs/db-<version>-all.jar --config=db/config/db-dev.yml --lb-update --lb-default-schema=octopus
-```
+3) Finally, initialize the database schema from scratch as in step [I.5.](https://github.com/manaty/octopus/wiki/Installation-of-development-version#5-initialize-the-database-schema-by-using-liquibase-module)
 
 ## III. Running multiple Octopus servers on the same host
 
@@ -128,19 +138,21 @@ Two Octopus instances may use a single database schema and operate just fine (in
 For instance, if you need to verify that the reports work correctly (especially, the time adjustment part), it may be a good idea to create a separate schema for each Octopus instance. The easiest way to do this would be to do steps [I.2](https://github.com/manaty/octopus/wiki/Installation-of-development-version#2-configure-the-database) and [I.5](https://github.com/manaty/octopus/wiki/Installation-of-development-version#5-initialize-the-database-schema-by-using-liquibase-module) for each Octopus instance, and on each iteration change the schema name (e.g. append a unique number to the name, like `octopus2`, `octopus3`, etc.) **Important thing to remember** is that you also need to change one of the command line parameters to the Liquibase command. For instance, if the database schema name is `octopus2`, then instead of the default command you need to use the following (note that `--lb-default-schema` is changed):
 
 ```
-$ java -jar db/build/libs/db-<version>-all.jar --config=db/config/db-dev.yml --lb-update --lb-default-schema=octopus2
+$ java -jar db/build/libs/db-<version>-all.jar --config=server/src/main/dist/config/db-postgres.yml --lb-update --lb-default-schema=octopus2
 ```
+
+**NOTE**: When using H2 database, `--lb-default-schema` parameter is not needed.
 
 #### 2) Create copies of YML configuration
 
-It's the easiest way to change the configuration: copy the `server-dev.yml` file with a different name (e.g. `server-dev2.yml)`; then update the configuration values directly inside the new file.
+It's the easiest way to change the configuration: copy the `server.yml` file with a different name (e.g. `server2.yml)`; then update the configuration values directly inside the new file.
 
 Values that you'll **need** to update are:
 
 - grpc.port: default value is 9991, so pick a different one (e.g. 9992)
 - jetty.connectors[@type="http"].port: default value is 9998, so pick a different one (e.g. 9999)
 
-Depending on what you decided in step 1, you **may also need** to update `jdbc.octopus.url`. Default value is `jdbc:postgresql://localhost:5432/octopus?currentSchema=octopus`; you need to change only the last parameter, e.g.: `?currentSchema=octopus2`.
+Depending on what you decided in step 1, you **may also need** to update `jdbc.octopus.url`. Default value is `jdbc:postgresql://localhost:5432/octopus?currentSchema=octopus`; you need to change only the last parameter, e.g.: `?currentSchema=octopus2`. Note that JDBC settings are in a different file (named `db-<type>.yml`), so you will need to make a copy of this file as well.
 
 Values that you **might want** to update are:
 
@@ -157,11 +169,11 @@ grpc:
 Similar to [I.6](https://github.com/manaty/octopus/wiki/Installation-of-development-version#6-launch-the-server), but you need to use a different config for each Octopus instance being run, e.g.:
 
 ```
-# Run master instance (assuming that server-dev.yml is master's config)
-$ java -Dbq.server.reportRoot=<report-output-directory> -jar server/build/libs/server-<version>-all.jar --config=server/config/server-dev.yml --octopus-server
+# Run master instance (assuming that server.yml and db-postgres.yml are master's configs)
+$ java -Dbq.server.reportRoot=<report-output-directory> -jar server/build/libs/server-<version>-all.jar --config=server/src/main/dist/config/server.yml --config=server/src/main/dist/config/db-postgres.yml --octopus-server
 
-# Run slave instance (assuming that server-dev2.yml is slave's config with `grpc.master` pointing to master server)
-$ java -Dbq.server.reportRoot=<report-output-directory> -jar server/build/libs/server-<version>-all.jar --config=server/config/server-dev2.yml --octopus-server
+# Run slave instance (assuming that server2.yml and db-postgres2.yml are slave's configs with `grpc.master` pointing to master server)
+$ java -Dbq.server.reportRoot=<report-output-directory> -jar server/build/libs/server-<version>-all.jar --config=server/src/main/dist/config/server2.yml --config=server/src/main/dist/config/db-postgres2.yml --octopus-server
 ```
 
 The order, in which you launch Octopus instances, does not matter; slaves continuously reconnect to masters, so launching master after slave or restarting any server at any time is fine.
