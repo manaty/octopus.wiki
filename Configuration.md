@@ -48,8 +48,14 @@ server:
             # Resolved as 'net.manaty.octopusync.di.GrpcConfiguration'.
             #
 
+            # Standard deviation threshold for client time sync
+            clientSyncDevThreshold: <double>
             # Period, at which time synchronization with clients will be performed.
             clientSyncIntervalMillis: <long>
+            # Maximum number of samples to make per round for client time sync
+            clientSyncMaxSamplesPerRound: <int>
+            # Minimum number of samples to make per round for client time sync
+            clientSyncMinSamplesPerRound: <int>
             master:
                   #
                   # Provides master server's address for server-to-server time
@@ -73,9 +79,14 @@ server:
             # performed. Has no effect, if static master server configuration is
             # used.
             masterLookupIntervalMillis: <long>
-            # Period, at which time synchronization with master server will be
-            # performed.
+            # Standard deviation threshold for master server time sync
+            masterSyncDevThreshold: <double>
+            # Period, at which time synchronization with master server will be performed.
             masterSyncIntervalMillis: <long>
+            # Maximum number of samples to make per round for master server time sync
+            masterSyncMaxSamplesPerRound: <int>
+            # Minimum number of samples to make per round for master server time sync
+            masterSyncMinSamplesPerRound: <int>
             # Binding port for the gRPC service.If this option is not specified,
             # then a random port will be used.
             port: <int>
