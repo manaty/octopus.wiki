@@ -48,6 +48,7 @@ Currently there are the following types of notification:
 
 - ExperienceStartedEvent (no content)
 - ExperienceStoppedEvent (no content)
+- DevEvent (contains information about headset overall signal quality, individual contact quality and battery level; see contents in [server_api.proto](https://github.com/manaty/octopus/blob/master/server-api/src/main/proto/server_api.proto))
 
 ## `UpdateState`
 
