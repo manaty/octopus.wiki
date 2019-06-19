@@ -102,7 +102,25 @@ Synchronization result contains three fields:
   "statusByHeadsetId" : {
     "EPOCPLUS-3B9ADF08" : {
       "connected" : true,
-      "clientSessionCreated" : true
+      "clientSessionCreated" : true,
+      "info" : {
+        "battery" : 4,
+        "signal" : 2,
+        "af3" : 0.0,
+        "f7" : 2.0,
+        "f3" : 1.0,
+        "fc5" : 0.0,
+        "t7" : 4.0,
+        "p7" : 0.0,
+        "o1" : 4.0,
+        "o2" : 4.0,
+        "p8" : 2.0,
+        "t8" : 4.0,
+        "fc6" : 4.0,
+        "f4" : 0.0,
+        "f8" : 4.0,
+        "af4" : 4.0
+      }
     },
     "EPOCPLUS-HU74KZ12" : {
       "connected" : false,
@@ -116,6 +134,7 @@ Synchronization result contains three fields:
 
 - `connected`, which is a boolean indicator of whether the headset is connected to the Emotiv PRO software or not (information is collected from the Emotiv PRO API)
 - `clientSessionCreated`, which is a boolean indicator of whether the headset has been claimed by some client (i.e. a session has been created for this headset)
+- `info`, which is an object, containing information about the connected headset (battery level, overall signal quality, individual contacts); it will be absent or null, if `connected == false`.
 
 ## REST API
 
