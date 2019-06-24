@@ -29,6 +29,9 @@ As usual with Bootique, the code is the configuration, so to get the most up-to-
             # directory does not exist at the moment of report generation, then
             # it will be created automatically.
             reportRoot: <string>
+            # Indicates, if EEG values in the report should be normalized
+            # (4000.0 subtracted from each value)
+            shouldNormalizeEegValues: <true|false>
 ```
 
 Example:
