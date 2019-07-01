@@ -102,7 +102,7 @@ Synchronization result contains three fields:
   "statusByHeadsetId" : {
     "EPOCPLUS-3B9ADF08" : {
       "connected" : true,
-      "clientSessionCreated" : true,
+      "clientConnectionCreated" : true,
       "info" : {
         "battery" : 4,
         "signal" : 2,
