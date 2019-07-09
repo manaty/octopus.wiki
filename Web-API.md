@@ -167,6 +167,17 @@ With the aforementioned Jetty/Jersey configuration an example URL will be `http:
 
 This is a POST operation. Request body is treated as the trigger's message.
 
+#### Indicating, if music is on/off
+
+**Endpoints:** 
+
+- `http://<host>:<port>/<jetty-context>/<jersey-context>/admin/music/on`
+- `http://<host>:<port>/<jetty-context>/<jersey-context>/admin/music/off`
+
+With the aforementioned Jetty/Jersey configuration an example URL will be `http://<host>:9998/rest/admin/music/on`.
+
+This is a POST operation. Request body should be empty.
+
 ### Reporting
 
 #### Generating a report
